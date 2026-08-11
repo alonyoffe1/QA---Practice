@@ -91,6 +91,12 @@ class PracticeFormPage:
         self.year_dropdown.select_option(year)
         self.page.get_by_role("gridcell", name="Choose Friday, August 5th,").click()
 
+    def set_dob(self, dob: str):
+        self.dob_input.fill(dob)
+
+    def set_year(self, year: str):
+        self.year_dropdown.select_option('1999')  # Example: Select year 1999, you can modify this as needed
+
     def set_subject(self, subject_name: str):
         self.subjects_input_container.click()
         self.subjects_input.fill(subject_name)

@@ -9,7 +9,7 @@ from pages.practice_form import PracticeFormPage
 from utils.constans.constans import FormLocators
 
 def test_fill_form_correctly(page: Page, form_page: PracticeFormPage) -> None:
-    wb = openpyxl.load_workbook("students.xlsx")
+    wb = openpyxl.load_workbook("C:/Users/Alon/Desktop/Test-DB.xlsx")
     sheet = wb.active
 
     # Read basic strings (assuming row 1 has headers, data is on row 2)
@@ -52,7 +52,8 @@ def test_fill_form_correctly(page: Page, form_page: PracticeFormPage) -> None:
 
                 
     with allure.step("Set additional form fields"):
-        form_page.set_date_of_birth(year=year)
+        form_page.set_dob(dob=dob_raw)
+        form_page.set_year(year=year)
 
         for subject in subjects:
             form_page.set_subject(subject_name=subject)
