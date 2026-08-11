@@ -4,41 +4,59 @@ from utils.constans.constans import FormLocators
 
 class PracticeFormPage:
 
+    FIRST_NAME_ID = "firstName"
+    LAST_NAME_ID = "lastName"
+    EMAIL_ID = "userEmail"
+    GENDER_MALE_ID = "gender-radio-1"
+    GENDER_FEMALE_ID = "gender-radio-2"
+    GENDER_OTHER_ID = "gender-radio-3"
+    MOBILE_ID = "userNumber"
+    DATE_OF_BIRTH_ID = "dateOfBirthInput"
+    YEAR_DROPDOWN_CLASS = ".react-datepicker__year-select"
+    SUBJECT_CONTAINER_CSS = ".subjects-auto-complete__input-container.css-19bb58m"
+    SUBJECTS_INPUT_ID = "subjectsInput"
+    HOBBIES_SPORTS_ID = "hobbies-checkbox-1"
+    HOBBIES_READING_ID = "hobbies-checkbox-2"
+    HOBBIES_MUSIC_ID = "hobbies-checkbox-3"
+    UPLOAD_PICTURE_ID = "uploadPicture"
+    CURRENT_ADDRESS_ID = "currentAddress"
+    STATE_ID = "react-select-3-input"
+    CITY_ID = "react-select-4-input"
+    SUBMIT_BUTTON_ID = "submit"
+    MODAL_TITLE_ID = "example-modal-sizes-title-lg"
+
     def __init__(self, page: Page):
 
         self.page = page
         self.url = FormLocators.URL
 
         # --- Locators ---
-        self.first_name = page.locator(f"#{FormLocators.FIRST_NAME_ID}")
-        self.last_name = page.locator(f"#{FormLocators.LAST_NAME_ID}")
-        self.email = page.locator(f"#{FormLocators.EMAIL_ID}")
-        self.gender_male = page.locator(f"#{FormLocators.GENDER_MALE_ID}")
-        self.mobile = page.locator(f"#{FormLocators.MOBILE_ID}")
+        self.first_name = page.locator(f"#{self.FIRST_NAME_ID}")
+        self.last_name = page.locator(f"#{self.LAST_NAME_ID}")
+        self.email = page.locator(f"#{self.EMAIL_ID}")
+        self.gender_male = page.locator(f"#{self.GENDER_MALE_ID}")
+        self.mobile = page.locator(f"#{self.MOBILE_ID}")
 
-        self.dob_input = page.locator(f"#{FormLocators.DATE_OF_BIRTH_ID}")
-        self.year_dropdown = page.locator(f"{FormLocators.YEAR_DROPDOWN_CLASS}")
+        self.dob_input = page.locator(f"#{self.DATE_OF_BIRTH_ID}")
+        self.year_dropdown = page.locator(f"{self.YEAR_DROPDOWN_CLASS}")
 
         self.subjects_input_container = page.locator(
-            f"{FormLocators.SUBJECT_CONTAINER_CSS}"
+            f"{self.SUBJECT_CONTAINER_CSS}"
         )
-        self.subjects_input = page.locator(f"#{FormLocators.SUBJECTS_INPUT_ID}")
+        self.subjects_input = page.locator(f"#{self.SUBJECTS_INPUT_ID}")
 
-        self.sports_checkbox = page.locator(f"#{FormLocators.HOBBIES_SPORTS_ID}")
-        self.reading_checkbox = page.locator(f"#{FormLocators.HOBBIES_READING_ID}")
-        self.music_checkbox = page.locator(f"#{FormLocators.HOBBIES_MUSIC_ID}")
-        self.upload_picture = page.locator(f"#{FormLocators.UPLOAD_PICTURE_ID}")
+        self.sports_checkbox = page.locator(f"#{self.HOBBIES_SPORTS_ID}")
+        self.reading_checkbox = page.locator(f"#{self.HOBBIES_READING_ID}")
+        self.music_checkbox = page.locator(f"#{self.HOBBIES_MUSIC_ID}")
+        self.upload_picture = page.locator(f"#{self.UPLOAD_PICTURE_ID}")
 
-        self.current_address = page.locator(f"#{FormLocators.CURRENT_ADDRESS_ID}")
-        self.state_dropdown = page.locator(f"#{FormLocators.STATE_ID}")
-        self.city_dropdown = page.locator(f"#{FormLocators.CITY_ID}")
+        self.current_address = page.locator(f"#{self.CURRENT_ADDRESS_ID}")
+        self.state_dropdown = page.locator(f"#{self.STATE_ID}")
+        self.city_dropdown = page.locator(f"#{self.CITY_ID}")
 
-        self.submit_btn = page.locator(f"#{FormLocators.SUBMIT_BUTTON_ID}")
-        self.modal_title = page.locator(f"#{FormLocators.MODAL_TITLE_ID}")
+        self.submit_btn = page.locator(f"#{self.SUBMIT_BUTTON_ID}")
+        self.modal_title = page.locator(f"#{self.MODAL_TITLE_ID}")
 
-    # --- Actions ---
-    def navigate(self):
-        self.page.goto(self.url)
 
     def fill_personal_details(self, fname: str, lname: str, email: str, phone: str):
         # ב-Playwright אין חובה לעשות click לפני fill, הפונקציה fill עושה זאת אוטומטית
@@ -76,7 +94,7 @@ class PracticeFormPage:
     def set_subject(self, subject_name: str):
         self.subjects_input_container.click()
         self.subjects_input.fill(subject_name)
-        self.subjects_input.press("Enter")
+        self.subjects_input.press("Tab")
 
     def set_hobbies(self, hobbies: list):
         for hobby in hobbies:

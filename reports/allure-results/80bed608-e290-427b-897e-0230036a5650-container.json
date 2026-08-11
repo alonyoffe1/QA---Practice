@@ -1,0 +1,1 @@
+{"uuid": "433c3ef1-aaab-40c9-849d-17172ee34402", "children": ["e70f8e07-bdf9-4eb9-afa8-b481266ddcd5", "c7b51481-cf77-4d41-b5bf-e10ff452c739"], "befores": [{"name": "pytestconfig", "status": "passed", "start": 1786445328681, "stop": 1786445328681}], "afters": [{"name": "pytestconfig::<lambda>", "start": 1786445339228}], "start": 1786445328681, "stop": 1786445339228}

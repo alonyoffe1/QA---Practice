@@ -2,25 +2,6 @@
 
 
 class FormLocators:
-    FIRST_NAME_ID = "firstName"
-    LAST_NAME_ID = "lastName"
-    EMAIL_ID = "userEmail"
-    GENDER_MALE_ID = "gender-radio-1"
-    GENDER_FEMALE_ID = "gender-radio-2"
-    GENDER_OTHER_ID = "gender-radio-3"
-    MOBILE_ID = "userNumber"
-    DATE_OF_BIRTH_ID = "dateOfBirthInput"
-    YEAR_DROPDOWN_CLASS = ".react-datepicker__year-select"
-    SUBJECT_CONTAINER_CSS = ".subjects-auto-complete__input-container.css-19bb58m"
-    SUBJECTS_INPUT_ID = "subjectsInput"
-    HOBBIES_SPORTS_ID = "hobbies-checkbox-1"
-    HOBBIES_READING_ID = "hobbies-checkbox-2"
-    HOBBIES_MUSIC_ID = "hobbies-checkbox-3"
-    UPLOAD_PICTURE_ID = "uploadPicture"
-    CURRENT_ADDRESS_ID = "currentAddress"
-    STATE_ID = "react-select-3-input"
-    CITY_ID = "react-select-4-input"
-    SUBMIT_BUTTON_ID = "submit"
-    MODAL_TITLE_ID = "example-modal-sizes-title-lg"
+
     FILE_PATH = r"C:\Users\Alon\Pictures\Screenshots\צילום מסך 2026-08-06 130948.png"
     URL = "https://demoqa.com/automation-practice-form"

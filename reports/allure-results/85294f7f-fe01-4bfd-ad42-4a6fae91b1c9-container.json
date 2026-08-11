@@ -1,0 +1,1 @@
+{"uuid": "19a91c49-b662-4ace-a4a4-cb4c23714a2e", "befores": [{"name": "browser_name", "status": "passed", "start": 1786441429917, "stop": 1786441429917}], "afters": [{"name": "browser_name::<lambda>", "start": 1786441444096}], "start": 1786441429917, "stop": 1786441444096}
