@@ -1,10 +1,11 @@
 from datetime import datetime
 import openpyxl
 import psycopg2
+import psycopg2.extras
 
 
 def read_student_data_from_excel(
-    file_path: str = "students.xlsx", row: int = 2
+    file_path: str = "C:/Users/Alon/Desktop/Test-DB.xlsx", row: int = 2
 ) -> dict:
     """Reads a single row of student data from an Excel spreadsheet and returns it as a parsed dictionary."""
     wb = openpyxl.load_workbook(file_path)
@@ -22,9 +23,17 @@ def read_student_data_from_excel(
         mobile = f"0{mobile}"
 
     # Date parsing
-    dob_raw = str(sheet.cell(row=row, column=6).value)  # e.g., "11 Aug 2026"
-    year = dob_raw.split(" ")[-1]
-    db_date_of_birth = datetime.strptime(dob_raw, "%d %b %Y").date()
+    dob_cell_value = sheet.cell(row=row, column=6).value
+    
+    # Check if openpyxl already converted it to a datetime object
+    if isinstance(dob_cell_value, datetime):
+        db_date_of_birth = dob_cell_value.date()
+        year = str(db_date_of_birth.year)
+    else:
+        # Fallback if it is still a plain string like "11 Aug 2026"
+        dob_raw = str(dob_cell_value)
+        year = dob_raw.split(" ")[-1]
+        db_date_of_birth = datetime.strptime(dob_raw, "%d %b %Y").date()
 
     # Split comma-separated strings into clean lists
     subjects_raw = sheet.cell(row=row, column=7).value or ""
@@ -90,3 +99,22 @@ def insert_student_to_db(student_data: dict, db_config: dict) -> None:
             conn.commit()
     except psycopg2.Error as e:
         raise RuntimeError(f"Database insertion failed: {e}")
+
+def get_student_from_db_by_email(email: str, db_config: dict) -> dict:
+    """Fetches a student record from the database by email and returns it as a dictionary."""
+    
+    # We order by 'id DESC' and limit to 1 to get the most recently inserted row
+    query = "SELECT * FROM student_registrations WHERE email = %s ORDER BY id DESC LIMIT 1"
+    
+    try:
+        with psycopg2.connect(**db_config) as conn:
+            # DictCursor allows us to access columns by their name instead of index numbers (0, 1, 2)
+            with conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cursor:
+                cursor.execute(query, (email,))
+                record = cursor.fetchone()
+                
+                # Convert to a standard Python dictionary if a record was found
+                return dict(record) if record else None
+                
+    except psycopg2.Error as e:
+        raise RuntimeError(f"Database fetch failed: {e}")

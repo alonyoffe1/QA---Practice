@@ -7,75 +7,81 @@ from playwright.sync_api import Page, expect
 from pytest_check import check_func, check
 from pages.practice_form import PracticeFormPage
 from utils.constans.constans import FormLocators
+from utils.helpers import read_student_data_from_excel, insert_student_to_db, get_student_from_db_by_email
 
 def test_fill_form_correctly(page: Page, form_page: PracticeFormPage) -> None:
-    wb = openpyxl.load_workbook("C:/Users/Alon/Desktop/Test-DB.xlsx")
-    sheet = wb.active
+    # 1. Load data via helper
+    data = read_student_data_from_excel("C:/Users/Alon/Desktop/Test-DB.xlsx", row=2)
 
-    # Read basic strings (assuming row 1 has headers, data is on row 2)
-    fname = sheet.cell(row=2, column=1).value
-    lname = sheet.cell(row=2, column=2).value
-    email = sheet.cell(row=2, column=3).value
-    gender = sheet.cell(row=2, column=4).value.lower()  # Convert "Male" to "male"
-
-    # Excel often drops leading zeros on numbers, so we cast to string and fix if needed
-    mobile = str(sheet.cell(row=2, column=5).value)
-    if len(mobile) == 9 and not mobile.startswith("0"):
-        mobile = f"0{mobile}"
-
-    # Extract just the year "2026" from "11 Aug 2026" for your POM method
-    dob_raw = str(sheet.cell(row=2, column=6).value)
-    year = dob_raw.split(" ")[-1]
-
-    # Convert "Maths, English" into a list: ["Maths", "English"]
-    subjects_raw = sheet.cell(row=2, column=7).value
-    subjects = [s.strip() for s in subjects_raw.split(",")]
-
-    # Convert "Sports, Music" into a lowercase list: ["sports", "music"]
-    hobbies_raw = sheet.cell(row=2, column=8).value
-    hobbies = [h.strip().lower() for h in hobbies_raw.split(",")]
-
-    picture = sheet.cell(row=2, column=9).value
-    address = sheet.cell(row=2, column=10).value
-    state = sheet.cell(row=2, column=11).value
-    city = sheet.cell(row=2, column=12).value
-
-    wb.close() # Good practice to close the file
-
+    # 2. Fill form using extracted data
     with allure.soft_step("Fill the form with valid data"):
-        form_page.set_first_name(fname=fname)
-        form_page.set_last_name(lname=lname)
-        form_page.set_email(email=email)
-        form_page.set_mobile(phone=mobile)
-        form_page.set_gender(gender=gender)
-        #expect(form_page.email).to_have_value("alonyoffe1@gmail.com")
+        form_page.set_first_name(fname=data["fname"])
+        form_page.set_last_name(lname=data["lname"])
+        form_page.set_email(email=data["email"])
+        form_page.set_mobile(phone=data["mobile"])
+        form_page.set_gender(gender=data["gender"])
 
-                
+        expect(form_page.email).to_have_value(data["email"])
+
     with allure.step("Set additional form fields"):
-        form_page.set_dob(dob=dob_raw)
-        form_page.set_year(year=year)
+        #form_page.set_year(year=data["year"])
+        form_page.set_dob(dob=str(data["db_date_of_birth"]))
 
-        for subject in subjects:
+        for subject in data["subjects"]:
             form_page.set_subject(subject_name=subject)
-            
-        form_page.set_hobbies(hobbies=hobbies)
-        form_page.set_picture(file_path=FormLocators.FILE_PATH)
+
+        form_page.set_hobbies(hobbies=data["hobbies"])
+        form_page.set_picture(file_path=data["picture"])
 
     with allure.step("Set address and location"):
-        form_page.set_current_address(address=address)
-        form_page.set_state(state=state)
-        form_page.set_city(city=city)
+        form_page.set_current_address(address=data["address"])
+        form_page.set_state(state=data["state"])
+        form_page.set_city(city=data["city"])
 
     allure.attach(
         page.screenshot(full_page=True),
         name="filled_form_state",
-        attachment_type=allure.attachment_type.PNG
+        attachment_type=allure.attachment_type.PNG,
     )
 
     form_page.submit_form()
 
-    with allure.step("Verify that the modal title is visible after form submission"):
+    with allure.step(
+        "Verify that the modal title is visible after form submission"
+    ):
         expect(form_page.modal_title).to_be_visible()
+
+    # 3. Save to database via helper
+    with allure.step("Insert student record into PostgreSQL Database"):
+        db_config = {
+            "dbname": "postgres",
+            "user": "postgres",
+            "password": "12345678",
+            "host": "localhost",
+            "port": "5434",
+        }
+        insert_student_to_db(student_data=data, db_config=db_config)
+
+    with allure.step("Fetch actual data from PostgreSQL"):
+        actual_data = get_student_from_db_by_email(data["email"], db_config)
+
+    with allure.step("Verify database record matches Excel data"):
+        # First ensure we actually found a record
+        assert actual_data is not None, f"No record found in database for email: {data['email']}"
+        
+        # Match the DB column names (actual_data) to the parsed Excel dictionary keys (data)
+        assert actual_data["first_name"] == data["fname"]
+        assert actual_data["last_name"] == data["lname"]
+        assert actual_data["email"] == data["email"]
+        assert actual_data["gender"] == data["gender_raw"]
+        assert actual_data["mobile_number"] == data["mobile"]
+        assert actual_data["date_of_birth"] == data["db_date_of_birth"]
+        assert actual_data["subjects"] == data["subjects"]
+        assert actual_data["hobbies"] == data["hobbies"]
+        assert actual_data["picture_file_path"] == data["picture"]
+        assert actual_data["current_address"] == data["address"]
+        assert actual_data["state"] == data["state"]
+        assert actual_data["city"] == data["city"]
 
 
 
